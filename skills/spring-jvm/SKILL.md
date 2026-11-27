@@ -156,6 +156,9 @@ invent a rule; ask, or follow what the codebase already does.
   for every suite that uses it. Prefer activating a real production profile, such as a
   region, over copying its values; read what each active profile changes, and list what
   remains different.
+- A profile set by a build property, such as `-Dspring.profiles.active` in failsafe's
+  `argLine`, joins every suite that execution runs, whatever `@ActiveProfiles` says. Read
+  the "The following N profiles are active" line of a run to see which profiles it had.
 - `@ConditionalOnProperty` is evaluated before `DynamicPropertyRegistrar` beans run. A
   property a condition checks must exist before the context refreshes; if a registrar
   supplies its value, give the placeholder an empty default and say why next to it.
@@ -171,6 +174,10 @@ invent a rule; ask, or follow what the codebase already does.
   framework's test utilities (`KafkaTestUtils.producerProps` and `consumerProps`, a
   `KafkaTemplate` with a default topic and a producer interceptor for headers,
   `ContainerTestUtils`), not hand-built in drivers.
+- Prefer the framework's test utilities to a third-party verifier library. One that takes
+  a service's address from an annotation fixes it at compile time, while an embedded
+  service's address is known only at runtime. One with no signal for when the application
+  is done with an input cannot show that nothing else happened.
 - Type test beans narrowly: a `KafkaTemplate<String, SubscriptionUserEvent>` cannot
   satisfy a production injection point typed `KafkaTemplate<String, MessageLite>`.
 - Look test beans up by type, with `getBeanProvider` and generics, not by name strings. A
