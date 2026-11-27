@@ -50,6 +50,7 @@ Prefer the fastest level that still validates the behavior from the user's persp
 - Acceptance tests test the actual production code path, not test-specific versions.
 - Name fakes with a `Fake` prefix (not `Mock` or `Spy`).
 - **When the project's norms call for real or near-real infrastructure** (containers, embedded brokers), it is still a stand-in the tests rely on, not something they test. Choose it for clean resource handling and cost, never as a fidelity upgrade. Never bind fixed ports.
+- **Keep the I/O you allow as small as it can be.** Prefer in-memory where fakes cover the behaviour. Where the project's norms call for real I/O, use the least machinery that does the job: the test kit's own calls or a plain client, over a framework, a background thread or anything else heavier than the purpose needs. Judge a proposed library against that, including what it needs from the environment, such as a fixed address, a store shared between test classes, or a timeout where a signal would do.
 - Write down every remaining deviation from production next to the test configuration.
 
 ## Step 4: Write the test
@@ -61,6 +62,8 @@ Write one acceptance test for the first/most important scenario. Apply:
 - **Assert on user-observable outcomes** — HTTP response, displayed text, state the user can see
 - **Avoid asserting on internals** — database records, internal method calls, log messages
 - **Send input shaped like the real caller's:** unique ids, and the headers or metadata it sets. A value equal to the system's own default can't show that the system read it.
+- **Seed the starting state structured as production holds it.** Give records the links production data has, for example a record that points to a group of members, not one record standing in for the whole group. A simpler structure sends the code down a different path than real data does.
+- **Create the starting state the easiest way that does not depend on other production flows.** Independence from production code is best, so the test keeps setting up the right state when production changes. Writing through the production repositories is acceptable when raw storage access is laborious and other tests cover that storage. Reaching the state by sending events through another flow ties every test to that flow working.
 - **Assert all the output a consumer acts on** (payload, key, headers), and assert it exactly, so an extra output fails as surely as a missing one.
 - **For asynchronous processing, wait on deterministic signals:** that the system is ready to receive, and that it has finished with the input. Never wait on time. Say exactly what each signal proves.
 
