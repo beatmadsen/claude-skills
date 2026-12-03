@@ -104,9 +104,11 @@ name now taken.
 - One instance of a heavy tool per project copy (an editor that locks its project, a database, a port). Builders get
   their own instance in their own worktree, or none; the main checkout's instance is the lead's.
 - Build locks make builds of different worktrees take turns. Writing code still runs in parallel.
-- To let other work go first, lower a build's priority with `nice`, never with a background QoS class (macOS
-  `taskpolicy -b`), which confines the process to the efficiency cores. Measured on one Unreal project: a one-file
-  build took 57-60 s at background QoS against 7 s at `nice -n 10`. A slow build is checked for this first.
+- To let CI and the user's work go first, run builders' builds and test runs at a lower priority that keeps every
+  idle core: on macOS the utility QoS class (`taskpolicy -c utility`), elsewhere `nice`. On macOS `nice` barely moves
+  the scheduler, and the background class (`taskpolicy -b`) confines a process to the efficiency cores. Measured on
+  one Unreal project: a one-file build took 6-9 s at utility, 7 s at `nice -n 10` and 57-60 s at background; at
+  `nice -n 10` a build beside CI still pushed a 10 s stage over its budget. A slow build is checked for this first.
 - Measurements of time run alone and at normal priority: a background build beside them, or a lowered priority,
   skews them.
 - Before running something heavy, check that no scheduled job is using the machine, with a process pattern taken
