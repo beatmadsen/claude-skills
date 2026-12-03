@@ -167,6 +167,11 @@ own check there: the number on screen, the behaviour in a real session, a captur
 design. Builders usually cannot run the user's application host; the lead's check is their view, and a builder fixes
 from your captures in one round.
 
+Real keyboard and mouse input posted to the operating system lands wherever the pointer and focus are, on the user's
+own desktop. Post it only while the user is away from the machine, and before each click check that the window at that
+point is the application's own: a reminder or notification that comes to the front between the check and the click
+takes the click. When the user is at the machine, the checks that need real input go to them as a short list.
+
 ## Time-boxing tests
 
 A builder stops after ten minutes of making one test or check pass and reports with a judgment of its value: keep it,
