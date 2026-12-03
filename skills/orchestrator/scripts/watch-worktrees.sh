@@ -5,7 +5,7 @@
 #
 #   watch-worktrees.sh MINUTES WORKTREE [WORKTREE ...]
 #
-# POLL_SECONDS (default 300) sets how often it looks.
+# POLL_SECONDS (default 60) sets how often it looks.
 set -u
 
 if [ $# -lt 2 ]; then
@@ -14,7 +14,7 @@ if [ $# -lt 2 ]; then
 fi
 minutes=$1
 shift
-poll=${POLL_SECONDS:-300}
+poll=${POLL_SECONDS:-60}
 
 changed_lately() {
   [ -n "$(find "$1" -path "$1/.git" -prune -o -type f -mmin "-$minutes" -print 2>/dev/null | head -1)" ]

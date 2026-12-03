@@ -19,6 +19,24 @@ Two references go with this skill:
 
 `scripts/watch-worktrees.sh` alerts you when a builder's worktree goes quiet (see "Watching").
 
+## Ten minutes
+
+No agent, the lead included, spends ten minutes with nothing to show. Something to show is a file written, a test
+seen red or green, a build or run finished with its result read, or a finding with its evidence. Every builder
+messages the lead at least every ten minutes with its progress since the last message, and a builder stuck on
+one problem for ten minutes stops and reports it with its judgment instead of trying longer. The lead answers in the
+same rhythm: a user who has not heard from you in ten minutes gets one line on the current state.
+
+This shapes the rest of the run:
+
+- No builder starts a step with a cold build that takes longer than ten minutes. Keep a pool of built worktrees and
+  hand them on (see "Worktrees"); when a new one is needed, the lead builds it in the background while other steps
+  run, before any builder is given it.
+- A build or run longer than a few minutes runs in the background with its output in a log, while the builder keeps
+  writing code or tests and reads the log between edits. The builder never ends its turn while one runs (see
+  "Watching").
+- Steps are cut small enough to show something within ten minutes of starting.
+
 ## Roles, models and effort
 
 Set `model` and `effort` on every Agent call, chosen for the step's difficulty, and say the choice in the plan.
@@ -62,9 +80,10 @@ is also where tests that cost more than they catch are cut.
 
 - One worktree per builder: `git worktree add --detach <scratch>/wt/<step> <sha of the default branch>`. The Agent
   tool's `isolation: "worktree"` makes a worktree of the session's repository only, so make them by hand.
-- A step that depends on an earlier one can reuse that step's worktree once its work has landed: compare the
-  worktree's files with the landed commit (they must be identical), then reset it and check out the new tip in a
-  separate call. A worktree that has already built skips a cold build, which can cost most of an hour.
+- Keep a pool of built worktrees and reuse them: once a step's work has landed, compare the worktree's files with
+  the landed commit (they must be identical), then reset it and check out the new tip in a separate call. A worktree
+  that has already built builds only the files that changed; a cold build of a large project can cost most of an
+  hour, which no builder may spend waiting.
 - Builders never commit. If anyone needs a scratch commit in a worktree, turn the hooks off for it
   (`git -c core.hooksPath=/dev/null commit ...`): a CI hook that tests every new commit tests scratch commits too,
   and a run once started cannot always be cancelled.
@@ -94,14 +113,23 @@ name now taken.
 ## Watching
 
 A builder that ends its turn to wait for a background process (a build, a test run) is not woken when the process
-finishes: it stays idle until someone messages it. Brief every builder to wait for builds and runs in the
-foreground. And watch every worktree yourself while a builder is out:
+finishes: it stays idle until someone messages it. Brief every builder never to end its turn while a process of its
+own runs, and to send its ten-minute messages. Then watch both yourself:
 
-    bash <skill>/scripts/watch-worktrees.sh 30 <scratch>/wt/<step> [...]
+- A builder whose ten-minute message is late is checked: its worktree, its processes, its log.
+- Every worktree is watched in the background:
 
-run in the background. It exits with a line when a worktree has had no file changed and no process running from
-it for 30 minutes. When it fires, message the builder with its last activity, the time box, and the instruction to
-report rather than go quiet; then start the watch again.
+      POLL_SECONDS=60 bash <skill>/scripts/watch-worktrees.sh 10 <scratch>/wt/<step> [...]
+
+  It exits with a line when a worktree has had no file changed and no process running from it for ten minutes.
+  When it fires, message the builder with its last activity and the ten-minute rule; then start the watch again.
+
+A build that runs for an hour keeps a process alive, so the watch alone does not catch a builder waiting on one;
+the ten-minute messages do.
+
+A message to a builder that is busy reaches it only when its current turn ends, which for a builder can be the end of
+its step. Rules a builder must follow have to be in its brief and the rules file before it starts; a rule the user
+gives mid-step reaches running builders late, so say so to the user and apply it from the next brief.
 
 Idle notifications can arrive late and more than once. Act on a report's content once, and check a builder's
 worktree before believing it is still working or still idle.
@@ -136,9 +164,9 @@ from your captures in one round.
 
 ## Time-boxing tests
 
-In early or prototyping work, a builder stops after about 30 minutes of making one test or check pass and reports
-with a judgment of its value: keep it, simplify it, accept a harmless line in a baseline with its reason, or drop it.
-Prefer few, cheap tests on the rules that matter. This narrows the effort spent on a test; it never licenses leaving a
+A builder stops after ten minutes of making one test or check pass and reports with a judgment of its value: keep it,
+simplify it, accept a harmless line in a baseline with its reason, or drop it. The lead decides. Prefer few, cheap
+tests on the rules that matter. This limits the time spent on a test before it is judged; it never licenses leaving a
 check red.
 
 ## Scheduled CI jobs
@@ -161,10 +189,11 @@ commit>`); otherwise run the job by hand on the landing's commit.
 
 - The lead does a builder's work, or runs the delegated check again in parallel.
 - A builder waits on a background build and is never woken; nobody notices for hours.
+- A builder is handed a cold worktree and spends most of an hour on its first build with nothing to show.
 - A builder's green is trusted without running the gates on the default branch after the merge.
 - Two steps' changes each pass and clash once merged.
 - `git add -A` in the main checkout commits the user's unrelated files.
 - A plan file is reloaded and wipes the done steps' results.
 - A scheduled run on an old commit is read as confirming, or failing, a newer landing.
 - A process check whose pattern never matches lets two heavy runs overlap.
-- A test that takes hours to make pass early in a project, when its value should have been judged after half an hour.
+- A test that takes hours to make pass, when its value should have been judged after ten minutes.

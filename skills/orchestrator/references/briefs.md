@@ -19,7 +19,7 @@ commands to read instead of retelling them, and say which decisions are already 
 7. **How the plan will be run.** Each step names its owner, its model and effort and why; builders work in their own
    worktrees and never commit; the lead lands every step; the steps that can run in parallel and the shared resources
    that make steps take turns; regrooms after every 4 or 5 landed steps; steps small enough to land green one at a
-   time; tests few and cheap, each seen red first.
+   time and to show something within ten minutes of starting; tests few and cheap, each seen red first.
 8. **The end of the run**, as something the user can do in the application.
 9. **The reply's format.** A short summary of the route and the decisions, then the plan in the format the project
    stores (one object per step: id, title, owner, state, try, learn, unlock, depends on, and details: leaves, done
@@ -41,4 +41,4 @@ and the states and results to keep, and asks for the full revised plan.
 7. **The tests**, exactly as the step names them, each seen red first.
 8. **The lead's part.** The checks the lead does after landing (the run in the application, captures, imports on the
    shared host), so the builder does not wait for them or attempt them.
-9. **The time box and the report format**, as the rules file says.
+9. **The ten-minute rule, the time box and the report format**, as the rules file says, with the name to message.
