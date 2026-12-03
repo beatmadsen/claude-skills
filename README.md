@@ -47,6 +47,7 @@ Scripts wired in through `~/.claude/settings.json`, with tests beside them (`pyt
 | [legacy-test](skills/legacy-test/) | Add tests to untested legacy code safely using characterization tests |
 | [mock-audit](skills/mock-audit/) | Review test double usage for correctness |
 | [mutation-test-review](skills/mutation-test-review/) | Interpret mutation testing results and improve test quality |
+| [orchestrator](skills/orchestrator/) | Run a plan through agents: a planner writes the steps, a builder does each one in its own git worktree, and the lead lands every result through the gates and checks it in the running application |
 | [pentsection](skills/pentsection/) | Settle a matter of taste by building and rendering five candidates per round, keeping one or two |
 | [pr-review](skills/pr-review/) | Review a colleague's pull request: context from tickets, soundness, structure, claims, mutation-tested coverage, then approved inline comments |
 | [preparatory-refactoring](skills/preparatory-refactoring/) | Make the change easy, then make the easy change: refactor only what removes friction for a behaviour change |
