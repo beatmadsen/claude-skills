@@ -158,7 +158,8 @@ because the branch has moved since the builder started.
 7. Mark the step done in the plan, with the commit and the evidence.
 8. Do the step's check in the running application (below).
 9. Check the worktree's patch is the landed one, then remove the worktree or hand it to the next step, in a separate
-   call from the check.
+   call from the check. Stage again (`git -C <wt> add -A`) before comparing: a builder can keep editing after its
+   report, and a comparison of the index taken at step 1 misses those edits.
 
 ## Checking in the running application
 
