@@ -49,6 +49,16 @@ Set `model` and `effort` on every Agent call, chosen for the step's difficulty, 
 | One test or a text change with a direct precedent | sonnet, low or medium | |
 | Fresh-eyes review of a result | opus, high or medium | a separate agent that has not seen the builders' reasoning |
 
+### Gemini / Antigravity (`invoke_subagent`)
+
+Antigravity has no `effort` parameter; map `Model` as:
+
+| Claude role | Antigravity `Model` |
+|---|---|
+| `opus` (highest / high effort: planner, architecture, fresh-eyes review) | `pro` (or `inherit` when already on a `pro` / reasoning model) |
+| `sonnet` (high / medium effort: well-specified code, plumbing) | `flash` or `inherit` |
+| `sonnet` (low effort: one test, text change with direct precedent) | `flash_lite` or `flash` |
+
 ## The plan
 
 The planner gets a brief (`references/briefs.md`) and replies with the plan. Every step carries:

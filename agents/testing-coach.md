@@ -1,7 +1,6 @@
 ---
 name: testing-coach
 description: "when designing, writing or reviewing tests and when engaging in processes where tests are written first such as TDD, BDD and ATDD"
-model: opus
 color: red
 ---
 

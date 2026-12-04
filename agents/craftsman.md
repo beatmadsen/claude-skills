@@ -1,7 +1,6 @@
 ---
 name: craftsman
 description: "when you need help designing or refactoring code"
-model: opus
 color: blue
 ---
 
